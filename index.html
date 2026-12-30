@@ -21,6 +21,8 @@
   </style>
 </head>
 <body>
+  <audio id="bgm" src="./angel.mp3" loop playsinline></audio>
+
   <div id="boot">
     <div class="typewriter" id="console"></div>
     <div id="action-area">
@@ -32,7 +34,11 @@
   <div class="heart-container" id="heartBox"></div>
 
   <script>
-    const phrases = ["I love you","Te amo","Ich liebe dich","Я тебя люблю","Je t'aime","Ti amo","愛してる","사랑해","Seni seviyorum","Kocham cię","Eu te amo","Σ' αγαπώ","Aku cinta kamu","Jag älskar dig"];
+    const audio = document.getElementById('bgm');
+    const startTime = 30; // секунда, с которой начнется фрагмент
+    const endTime = 60;   // секунда, на которой он зациклится
+
+    const phrases = ["I love you","Te amo","Ich liebe dich","Я тебя люблю","Je t'aime","Ti amo","愛してる","사랑해","Seni seviyorum","Kocham cię","Eu te amo","Σ' αγαпώ","Aku cinta kamu","Jag älskar dig"];
     const consoleEl = document.getElementById('console');
     const msgEl = document.getElementById('msg');
     const btnEl = document.getElementById('openBtn');
@@ -73,6 +79,10 @@
     setTimeout(typeLine, 300);
 
     btnEl.onclick = () => {
+      // Запуск музыки с нужной секунды
+      audio.currentTime = startTime;
+      audio.play().catch(() => {});
+
       bootEl.style.display = 'none';
       heartBox.style.display = 'flex';
       
@@ -87,7 +97,6 @@
         const x = 16 * Math.pow(Math.sin(t), 3);
         const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
         
-        // Добавляем легкое смещение внутрь контура
         const offset = 0.5 + Math.random() * 0.45;
         const el = document.createElement("span");
         el.className = "word";
@@ -99,7 +108,6 @@
         words.push(el);
       }
 
-      // Плавное появление по спирали от центра к краям
       words.sort((a, b) => {
         const distA = Math.hypot(parseFloat(a.style.left) - centerX, parseFloat(a.style.top) - centerY);
         const distB = Math.hypot(parseFloat(b.style.left) - centerX, parseFloat(b.style.top) - centerY);
@@ -110,6 +118,14 @@
         setTimeout(() => el.classList.add("on"), idx * 35);
       });
     };
+
+    // Зацикливание нужного фрагмента
+    audio.addEventListener('timeupdate', () => {
+      if (audio.currentTime >= endTime) {
+        audio.currentTime = startTime;
+      }
+    });
   </script>
 </body>
 </html>
+
