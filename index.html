@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { margin:0; background:#070709; color:#f5f5f7; font-family:ui-monospace,Consolas,monospace; display:grid; place-items:center; min-height:100vh; overflow:hidden; }
+    .box { max-width:420px; width:92%; }
+    button { margin-top:16px; width:100%; padding:12px; background:#9e1b32; color:#fff; border:0; border-radius:6px; font-weight:700; cursor:pointer; }
+    .heart { display:none; position:relative; width:340px; height:320px; }
+    .word { position:absolute; transform:translate(-50%,-50%); font-size:11px; opacity:.12; transition:opacity .6s, color .6s, text-shadow .6s; white-space:nowrap; }
+    .word.on { opacity:1; color:#ff4d6d; text-shadow:0 0 10px rgba(255,77,109,.65); }
+  </style>
+</head>
+<body>
+  <div class="box" id="boot">
+    <div>[system] Initializing heart.PROTOCOL_v2.0...</div>
+    <div style="opacity:.7">[status] READY</div>
+    <div style="margin-top:14px">&gt; Секретное сообщение для тебя</div>
+    <button id="openBtn">ОТКРЫТЬ</button>
+  </div>
+  <div class="heart" id="heart"></div>
+
+  <script>
+    const phrases = ["I love you","Te amo","Ich liebe dich","Я тебя люблю","Je t'aime","Ti amo","愛してる","사랑해","Seni seviyorum"];
+    const boot = document.getElementById("boot");
+    const heart = document.getElementById("heart");
+
+    document.getElementById("openBtn").onclick = () => {
+      boot.style.display = "none";
+      heart.style.display = "block";
+      const nodes = [];
+      for (let i = 0; i < 140; i++) {
+        const t = (i / 140) * Math.PI * 2;
+        const r = 0.55 + 0.45 * Math.sqrt(((i * 37) % 100) / 100);
+        const x = 16 * Math.pow(Math.sin(t), 3) * r;
+        const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)) * r;
+        const el = document.createElement("span");
+        el.className = "word";
+        el.textContent = phrases[i % phrases.length];
+        el.style.left = (170 + x * 9.5) + "px";
+        el.style.top  = (155 + y * 9.5) + "px";
+        heart.appendChild(el);
+        nodes.push(el);
+      }
+      nodes.sort(() => Math.random() - 0.5).forEach((el, idx) => {
+        setTimeout(() => el.classList.add("on"), idx * 25);
+      });
+    };
+  </script>
+</body>
+</html>
