@@ -2,18 +2,19 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: #070709;
+      background: #060608;
       color: #f5f5f7;
       font-family: ui-monospace, Consolas, monospace;
       display: grid;
       place-items: center;
       min-height: 100vh;
       overflow: hidden;
+      touch-action: none;
     }
     #boot { width: 90%; max-width: 380px; font-size: 14px; line-height: 1.6; }
     .typewriter { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
@@ -24,61 +25,50 @@
     .msg.visible { opacity: 1; }
     button {
       width: 100%;
-      padding: 14px;
+      padding: 16px;
       background: #e06c75;
       color: #fff;
       border: 0;
-      border-radius: 8px;
+      border-radius: 12px;
       font-weight: 700;
       cursor: pointer;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.6s, transform 0.2s;
       font-family: inherit;
+      letter-spacing: 0.05em;
     }
-    button.visible { opacity: 1; pointer-events: auto; animation: pulse 2s infinite; }
+    button.visible { opacity: 1; pointer-events: auto; animation: pulse 2.5s infinite; }
     @keyframes pulse {
-      0%, 100% { box-shadow: 0 0 10px rgba(224, 108, 117, 0.4); }
-      50% { box-shadow: 0 0 20px rgba(224, 108, 117, 0.8); }
+      0%, 100% { box-shadow: 0 0 15px rgba(224, 108, 117, 0.35); }
+      50% { box-shadow: 0 0 28px rgba(224, 108, 117, 0.7); }
     }
-    .heart-container {
+    .heart-scene {
       display: none;
       width: 100vw;
       height: 100vh;
-      padding: 16px 8px;
+      position: relative;
       align-items: center;
       justify-content: center;
-    }
-    .heart-grid {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      width: 100%;
-      max-width: 460px;
-    }
-    .heart-row {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-      min-height: 16px;
+      background: radial-gradient(circle at center, rgba(224, 90, 79, 0.15) 0%, transparent 70%);
+      overflow: hidden;
     }
     .word {
+      position: absolute;
       font-family: system-ui, -apple-system, sans-serif;
-      font-size: clamp(9px, 2.5vw, 13px);
+      font-size: 10px;
       font-weight: 600;
-      line-height: 1.15;
       white-space: nowrap;
       opacity: 0;
-      transform: translateY(4px);
-      transition: opacity 0.45s ease, transform 0.45s ease;
+      transform: translate(-50%, -50%) scale(0.85);
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
       color: #ff5a4f;
-      text-shadow: 0 0 6px rgba(255, 90, 79, 0.28);
+      text-shadow: 0 0 8px rgba(255, 90, 79, 0.4);
+      pointer-events: none;
     }
     .word.on {
-      opacity: 0.92;
-      transform: translateY(0);
+      opacity: 0.95;
+      transform: translate(-50%, -50%) scale(1);
     }
   </style>
 </head>
@@ -93,9 +83,7 @@
     </div>
   </div>
 
-  <div class="heart-container" id="heartBox">
-    <div class="heart-grid" id="heartGrid"></div>
-  </div>
+  <div class="heart-scene" id="scene"></div>
 
   <script>
     const audio = document.getElementById('bgm');
@@ -105,7 +93,7 @@
     const phrases = [
       "I love you", "Te amo", "Ich liebe dich", "Я тебя люблю", "Я тебе кохаю",
       "Je t'aime", "Ti amo", "愛してる", "사랑해", "Seni seviyorum",
-      "Kocham cię", "Eu te amo", "Σ' αγαπώ", "Aku cinta kamu",
+      "Kocham cię", "Eu te amo", "Σ' αγαпώ", "Aku cinta kamu",
       "Jag älskar dig", "Ik hou van jou", "Anh yêu em", "我爱你", "ฉันรักเธอ"
     ];
 
@@ -113,11 +101,10 @@
     const msgEl = document.getElementById('msg');
     const btnEl = document.getElementById('openBtn');
     const bootEl = document.getElementById('boot');
-    const heartBox = document.getElementById('heartBox');
-    const heartGrid = document.getElementById('heartGrid');
+    const scene = document.getElementById('scene');
 
     const lines = [
-      { text: "[system] Initializing heart.PROTOCOL_v2.0...", color: "sys" },
+      { text: "[system] Initializing heart.PROTOCOL_v3.0...", color: "sys" },
       { text: "[status] READY", color: "ready", delay: 800 }
     ];
 
@@ -137,23 +124,25 @@
       function nextChar() {
         div.textContent += data.text[charIdx++];
         if (charIdx < data.text.length) {
-          setTimeout(nextChar, 40);
+          setTimeout(nextChar, 35);
         } else {
           if (data.color === 'ready') div.classList.add('visible');
           lineIdx++;
-          setTimeout(typeLine, data.delay || 500);
+          setTimeout(typeLine, data.delay || 400);
         }
       }
       nextChar();
     }
     setTimeout(typeLine, 300);
 
-    function isInsideHeart(nx, ny) {
-      // nx in [-1.25, 1.25], ny in [-1.1, 1.35] (ny > 0 = вниз)
-      const x = nx;
-      const y = -ny;
-      const a = x * x + y * y - 1;
-      return (a * a * a - x * x * y * y * y) <= 0.08;
+    // Параметрическое уравнение сердца
+    function heartPoint(t, scale) {
+      const x = 16 * Math.pow(Math.sin(t), 3);
+      const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+      return {
+        x: x * scale * 7.5,
+        y: y * scale * 7.5
+      };
     }
 
     btnEl.onclick = () => {
@@ -161,38 +150,51 @@
       audio.play().catch(() => {});
 
       bootEl.style.display = 'none';
-      heartBox.style.display = 'flex';
-      heartGrid.innerHTML = '';
+      scene.style.display = 'flex';
+      scene.innerHTML = '';
 
-      const rows = 22;
-      const cols = 9;
-      const cells = [];
+      const scales = [0.22, 0.35, 0.48, 0.61, 0.74, 0.88, 1.02];
+      const items = [];
       let phraseIdx = 0;
 
-      for (let r = 0; r < rows; r++) {
-        const ny = (r / (rows - 1)) * 2.35 - 1.05;
-        const rowEl = document.createElement('div');
-        rowEl.className = 'heart-row';
-
-        for (let c = 0; c < cols; c++) {
-          const nx = ((c / (cols - 1)) * 2 - 1) * 1.22;
-          if (!isInsideHeart(nx, ny)) continue;
-
+      scales.forEach((scale) => {
+        // Шаг подбирается под периметр контура
+        const circumference = 320 * scale;
+        const count = Math.max(8, Math.floor(circumference / 34));
+        
+        for (let i = 0; i < count; i++) {
+          const t = (2 * Math.PI * i) / count;
+          const pos = heartPoint(t, scale);
+          
           const span = document.createElement('span');
           span.className = 'word';
           span.textContent = phrases[phraseIdx % phrases.length];
           phraseIdx++;
-          rowEl.appendChild(span);
-          cells.push(span);
+          
+          span.style.left = `calc(50% + ${pos.x}px)`;
+          span.style.top = `calc(50% + ${pos.y}px)`;
+          
+          // Легкий поворот по касательной для контуров
+          const angle = Math.atan2(
+            heartPoint(t + 0.05, scale).y - pos.y,
+            heartPoint(t + 0.05, scale).x - pos.x
+          ) * 180 / Math.PI;
+          span.style.transform = `translate(-50%, -50%) rotate(${angle}deg) scale(0.88)`;
+          
+          scene.appendChild(span);
+          items.push(span);
         }
+      });
 
-        if (rowEl.children.length > 0) {
-          heartGrid.appendChild(rowEl);
-        }
-      }
+      // Плавная волна проявления от центра к краям
+      items.sort((a, b) => {
+        const distA = parseFloat(a.style.left) - 50;
+        const distB = parseFloat(b.style.left) - 50;
+        return Math.abs(distA) - Math.abs(distB);
+      });
 
-      cells.forEach((el, i) => {
-        setTimeout(() => el.classList.add('on'), i * 18);
+      items.forEach((el, index) => {
+        setTimeout(() => el.classList.add('on'), 25 * index);
       });
     };
 
