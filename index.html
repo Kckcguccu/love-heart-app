@@ -4,20 +4,82 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <style>
-    body { margin:0; background:#070709; color:#f5f5f7; font-family:ui-monospace,Consolas,monospace; display:grid; place-items:center; min-height:100vh; overflow:hidden; }
-    #boot { width:90%; max-width:380px; font-size:14px; line-height:1.6; }
-    .typewriter { display:flex; flex-direction:column; gap:8px; margin-bottom:20px; }
-    .sys { color:#e06c75; }
-    .ready { color:#98c379; opacity:0; transition:opacity 0.5s; }
-    .ready.visible { opacity:1; }
-    .msg { color:#f5f5f7; opacity:0; transition:opacity 0.8s; margin-bottom:16px; }
-    .msg.visible { opacity:1; }
-    button { width:100%; padding:14px; background:#e06c75; color:#fff; border:0; border-radius:8px; font-weight:700; cursor:pointer; opacity:0; pointer-events:none; transition:opacity 0.6s, transform 0.2s; font-family:inherit; }
-    button.visible { opacity:1; pointer-events:auto; animation: pulse 2s infinite; }
-    @keyframes pulse { 0%, 100% { box-shadow: 0 0 10px rgba(224,108,117,0.4); } 50% { box-shadow: 0 0 20px rgba(224,108,117,0.8); } }
-    .heart-container { display:none; position:relative; width:100vw; height:100vh; justify-content:center; align-items:center; }
-    .word { position:absolute; font-family:sans-serif; font-size:12px; font-weight:500; opacity:0; transition:opacity 0.8s; white-space:nowrap; pointer-events:none; }
-    .word.on { opacity:1; color:#ff6b8b; text-shadow: 0 0 8px rgba(224,108,117,0.5); }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #070709;
+      color: #f5f5f7;
+      font-family: ui-monospace, Consolas, monospace;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    #boot { width: 90%; max-width: 380px; font-size: 14px; line-height: 1.6; }
+    .typewriter { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+    .sys { color: #e06c75; }
+    .ready { color: #98c379; opacity: 0; transition: opacity 0.5s; }
+    .ready.visible { opacity: 1; }
+    .msg { color: #f5f5f7; opacity: 0; transition: opacity 0.8s; margin-bottom: 16px; }
+    .msg.visible { opacity: 1; }
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #e06c75;
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s, transform 0.2s;
+      font-family: inherit;
+    }
+    button.visible { opacity: 1; pointer-events: auto; animation: pulse 2s infinite; }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(224, 108, 117, 0.4); }
+      50% { box-shadow: 0 0 20px rgba(224, 108, 117, 0.8); }
+    }
+    .heart-container {
+      display: none;
+      width: 100vw;
+      height: 100vh;
+      padding: 16px 8px;
+      align-items: center;
+      justify-content: center;
+    }
+    .heart-grid {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+      max-width: 460px;
+    }
+    .heart-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      min-height: 16px;
+    }
+    .word {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: clamp(9px, 2.5vw, 13px);
+      font-weight: 600;
+      line-height: 1.15;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      color: #ff5a4f;
+      text-shadow: 0 0 6px rgba(255, 90, 79, 0.28);
+    }
+    .word.on {
+      opacity: 0.92;
+      transform: translateY(0);
+    }
   </style>
 </head>
 <body>
@@ -31,19 +93,28 @@
     </div>
   </div>
 
-  <div class="heart-container" id="heartBox"></div>
+  <div class="heart-container" id="heartBox">
+    <div class="heart-grid" id="heartGrid"></div>
+  </div>
 
   <script>
     const audio = document.getElementById('bgm');
-    const startTime = 30; // секунда, с которой начнется фрагмент
-    const endTime = 60;   // секунда, на которой он зациклится
+    const startTime = 30;
+    const endTime = 60;
 
-    const phrases = ["I love you","Te amo","Ich liebe dich","Я тебя люблю","Je t'aime","Ti amo","愛してる","사랑해","Seni seviyorum","Kocham cię","Eu te amo","Σ' αγαпώ","Aku cinta kamu","Jag älskar dig"];
+    const phrases = [
+      "I love you", "Te amo", "Ich liebe dich", "Я тебя люблю", "Я тебе кохаю",
+      "Je t'aime", "Ti amo", "愛してる", "사랑해", "Seni seviyorum",
+      "Kocham cię", "Eu te amo", "Σ' αγαπώ", "Aku cinta kamu",
+      "Jag älskar dig", "Ik hou van jou", "Anh yêu em", "我爱你", "ฉันรักเธอ"
+    ];
+
     const consoleEl = document.getElementById('console');
     const msgEl = document.getElementById('msg');
     const btnEl = document.getElementById('openBtn');
     const bootEl = document.getElementById('boot');
     const heartBox = document.getElementById('heartBox');
+    const heartGrid = document.getElementById('heartGrid');
 
     const lines = [
       { text: "[system] Initializing heart.PROTOCOL_v2.0...", color: "sys" },
@@ -61,13 +132,12 @@
       const div = document.createElement('div');
       div.className = data.color;
       consoleEl.appendChild(div);
-      
+
       let charIdx = 0;
-      const speed = 40;
       function nextChar() {
         div.textContent += data.text[charIdx++];
         if (charIdx < data.text.length) {
-          setTimeout(nextChar, speed);
+          setTimeout(nextChar, 40);
         } else {
           if (data.color === 'ready') div.classList.add('visible');
           lineIdx++;
@@ -78,48 +148,54 @@
     }
     setTimeout(typeLine, 300);
 
+    function isInsideHeart(nx, ny) {
+      // nx in [-1.25, 1.25], ny in [-1.1, 1.35] (ny > 0 = вниз)
+      const x = nx;
+      const y = -ny;
+      const a = x * x + y * y - 1;
+      return (a * a * a - x * x * y * y * y) <= 0.08;
+    }
+
     btnEl.onclick = () => {
-      // Запуск музыки с нужной секунды
       audio.currentTime = startTime;
       audio.play().catch(() => {});
 
       bootEl.style.display = 'none';
       heartBox.style.display = 'flex';
-      
-      const words = [];
-      const count = 160;
-      const centerX = window.innerWidth / 2;
-      const centerY = window.innerHeight / 2;
+      heartGrid.innerHTML = '';
 
-      for (let i = 0; i < count; i++) {
-        const t = (i / count) * Math.PI * 2;
-        const scale = Math.min(window.innerWidth, window.innerHeight) * 0.42;
-        const x = 16 * Math.pow(Math.sin(t), 3);
-        const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
-        
-        const offset = 0.5 + Math.random() * 0.45;
-        const el = document.createElement("span");
-        el.className = "word";
-        el.textContent = phrases[i % phrases.length];
-        el.style.left = (centerX + x * (scale / 16) * offset) + "px";
-        el.style.top  = (centerY + y * (scale / 16) * offset) + "px";
-        
-        heartBox.appendChild(el);
-        words.push(el);
+      const rows = 22;
+      const cols = 11;
+      const cells = [];
+      let phraseIdx = 0;
+
+      for (let r = 0; r < rows; r++) {
+        const ny = (r / (rows - 1)) * 2.35 - 1.05;
+        const rowEl = document.createElement('div');
+        rowEl.className = 'heart-row';
+
+        for (let c = 0; c < cols; c++) {
+          const nx = ((c / (cols - 1)) * 2 - 1) * 1.22;
+          if (!isInsideHeart(nx, ny)) continue;
+
+          const span = document.createElement('span');
+          span.className = 'word';
+          span.textContent = phrases[phraseIdx % phrases.length];
+          phraseIdx++;
+          rowEl.appendChild(span);
+          cells.push(span);
+        }
+
+        if (rowEl.children.length > 0) {
+          heartGrid.appendChild(rowEl);
+        }
       }
 
-      words.sort((a, b) => {
-        const distA = Math.hypot(parseFloat(a.style.left) - centerX, parseFloat(a.style.top) - centerY);
-        const distB = Math.hypot(parseFloat(b.style.left) - centerX, parseFloat(b.style.top) - centerY);
-        return distA - distB;
-      });
-
-      words.forEach((el, idx) => {
-        setTimeout(() => el.classList.add("on"), idx * 35);
+      cells.forEach((el, i) => {
+        setTimeout(() => el.classList.add('on'), i * 18);
       });
     };
 
-    // Зацикливание нужного фрагмента
     audio.addEventListener('timeupdate', () => {
       if (audio.currentTime >= endTime) {
         audio.currentTime = startTime;
@@ -128,4 +204,3 @@
   </script>
 </body>
 </html>
-
